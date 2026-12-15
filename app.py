@@ -2,8 +2,11 @@
 
 import logging
 import os
+from functools import cache
+from pathlib import Path
 
 import gradio as gr
+import spaces
 from huggingface_hub import hf_hub_download
 
 from src.pipeline import DET_FILE, REC_FILE, PlateReader, draw_plates
@@ -34,15 +37,26 @@ def download_weights() -> None:
 
 
 download_weights()
-reader = PlateReader()
-log.info("Running in %s mode", reader.mode)
+MODE = "trained" if Path("weights", DET_FILE).exists() else "baseline"
+log.info("Running in %s mode", MODE)
+
+
+@cache
+def get_reader() -> PlateReader:
+    """Load the models on first use, inside the process that runs them."""
+    return PlateReader()
+
+
+@spaces.GPU(duration=30)  # runs in a worker process on a ZeroGPU Space, does nothing elsewhere
+def read_plates(image, conf):
+    return get_reader().read(image, conf)
 
 
 def predict(image, conf):
     if image is None:
         raise gr.Error("Please upload an image first.")
     bgr = image[:, :, ::-1].copy()
-    plates = reader.read(bgr, conf)
+    plates = read_plates(bgr, conf)
     rows = [
         [
             p.display,
@@ -66,7 +80,7 @@ demo = gr.Interface(
         gr.Dataframe(headers=["Plate", "Valid format", "Detection", "Reading"], label="Plates"),
     ],
     title="Vietnamese License Plate Reader",
-    description=MODE_NOTES[reader.mode],
+    description=MODE_NOTES[MODE],
     flagging_mode="never",
 )
 

@@ -15,7 +15,7 @@ image (Object Detection) and **reads** the plate text (Object Recognition / OCR)
 ## Accounts & links — NOT CREATED YET
 None of these exist yet. Phase 0 creates them (see PLAN.md, "Setup"). Update this section once they exist.
 - GitHub repo: `license-plate-reader` (public) → https://github.com/<github-user>/license-plate-reader
-- HF Space (Gradio, CPU basic, public): `license-plate-reader` → https://huggingface.co/spaces/<hf-user>/license-plate-reader
+- HF Space (Gradio, ZeroGPU, public): `license-plate-reader` → https://huggingface.co/spaces/<hf-user>/license-plate-reader
 - HF model repo for weights: `license-plate-reader-weights` → https://huggingface.co/<hf-user>/license-plate-reader-weights
 
 ## Architecture
@@ -31,7 +31,7 @@ image ─► YOLO plate detector (fine-tuned, ONNX) ─► crop + preprocess ─
   `huggingface_hub`. **No torch at runtime.** Training code may use torch and ultralytics.
 
 ## Environment
-- Local: Windows + PowerShell, `.venv` on Python 3.13 (3.11 is not installed); CI and the Space use 3.11. Training runs on **Google Colab Pro (T4 or L4)** through
+- Local: Windows + PowerShell, `.venv` on Python 3.13 (3.11 is not installed); CI and the Space use 3.12. Training runs on **Google Colab Pro (T4 or L4)** through
   `notebooks/train_colab.ipynb`. The user runs the notebook, because Claude cannot drive Colab, so make the
   notebook runnable top to bottom with no edits except the secrets cell. CPU is fine for inference and tests.
 - Secrets live only in environment variables or Colab secrets (`ROBOFLOW_API_KEY`, `HF_TOKEN`). Never print,
@@ -80,4 +80,6 @@ In every other case, pick a sensible default, write the choice down in the phase
 - CTC loss usually sits near ~3.0 for several epochs before it drops. Do not stop a CRNN run early because of that.
 - HF Space: the root `README.md` needs the YAML front matter (`sdk: gradio`, `app_file: app.py`).
   Do **not** list `gradio` in `requirements.txt`, because the Space installs it from `sdk_version`.
+- Free HF accounts can only host Gradio Spaces on **ZeroGPU** (Python 3.10 or 3.12, max 2). `@spaces.GPU` runs
+  the function in a separate worker process, so create the ONNX sessions inside it, not at import time.
 - The `rapidocr` wheel ships its ONNX models, so no download at runtime.

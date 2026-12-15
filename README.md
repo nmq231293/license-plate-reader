@@ -5,7 +5,7 @@ colorFrom: blue
 colorTo: green
 sdk: gradio
 sdk_version: 6.33.0
-python_version: "3.11"
+python_version: "3.12"
 app_file: app.py
 pinned: false
 ---
@@ -32,11 +32,11 @@ Python 3.11 or newer, in PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt gradio
+pip install -r requirements.txt gradio spaces
 python app.py
 ```
 
-`gradio` is not in `requirements.txt` because the Hugging Face Space installs it from `sdk_version` above.
+`gradio` and `spaces` are not in `requirements.txt` because the Hugging Face Space installs them itself.
 
 ## Test
 
