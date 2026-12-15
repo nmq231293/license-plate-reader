@@ -1,0 +1,30 @@
+name: Sync to Hugging Face Space
+
+# Needs the repository variable HF_USERNAME and the repository secret HF_TOKEN.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: vars.HF_USERNAME != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install huggingface_hub
+      - name: Upload the app files
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SPACE: ${{ vars.HF_USERNAME }}/license-plate-reader
+        run: |
+          hf upload "$SPACE" . . --repo-type space \
+            --include "app.py" --include "README.md" --include "requirements.txt" --include "src/*" \
+            --delete "src/*" \
+            --commit-message "Sync from GitHub ${GITHUB_SHA::7}"
