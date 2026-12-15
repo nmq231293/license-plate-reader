@@ -17,7 +17,8 @@ each user step takes only a few minutes.
   (from `huggingface_hub`) with a write token. The user types tokens; Claude never handles them.
 - Ask the user once for confirmation (this touches the user's accounts), then create:
   1. GitHub repo `license-plate-reader` (public): `gh repo create license-plate-reader --public --source . --push`
-  2. HF Space `license-plate-reader` (Gradio SDK, CPU basic, public)
+  2. HF Space `license-plate-reader` (Gradio SDK, **ZeroGPU**, public). Free accounts can no longer create
+     CPU basic Gradio Spaces; they can host 2 ZeroGPU ones. Fallback: HF PRO (paid, ask the user first).
   3. HF model repo `license-plate-reader-weights` (public)
   4. GitHub secret `HF_TOKEN` for the sync workflow (the user pastes the value: `gh secret set HF_TOKEN`)
   If the CLI route fails, give the user the exact web steps instead.
@@ -57,11 +58,17 @@ requirements-train.txt # + torch, ultralytics, pandas, pyyaml, roboflow, matplot
   (a) a **plate-level** box set for the detector (1-row and 2-row plates);
   (b) a **character-level** set (class = character), for example "Viet Nam OCR plate" (~3.8k images). It is
   used to rebuild the plate text for the recognizer.
+  Use Roboflow's API with the user's key (its pages refuse automated reads). The example name above is not
+  confirmed to exist, so check each candidate for: raw version without augmentation (flips ruin text),
+  licence, class list, and **full scenes vs. cropped plates** (this decides how Phase 5 gets its test set).
   Pick sensible sets on your own; ask only if a licence looks restrictive. Record the URL, version,
   licence and counts in `docs/DATA.md`.
 - 👤 `ROBOFLOW_API_KEY`: the user puts it in an env var / Colab secret.
 - `prepare_det.py`: merge → one class `license_plate` → drop broken labels → dHash dedupe (also across
   sources, against augmented-copy leakage) → 70/15/15 split with seed 42 → `data/det/` + `eda.json`.
+- **One split for both tasks.** Dedupe and split the detector and recognizer sources together, so an image in
+  any test split is in no training split. For the recognizer also group by plate text: the same vehicle in
+  several photos must stay in one split (dHash alone does not catch this).
 - Quick EDA in `reports/eda/`: split counts, box-size histogram, 1-row vs 2-row ratio, a sample grid.
 - Zip `data/det` and `data/rec` so they are ready to upload to Google Drive for Colab.
 
@@ -79,6 +86,9 @@ requirements-train.txt # + torch, ultralytics, pandas, pyyaml, roboflow, matplot
   and log the counts.
 - `preprocess.py`: gray → CLAHE → two-row stitch → 32×192 with padding → [-1, 1]. Save a before/after grid.
 - CRNN augmentation: small affine, brightness/contrast, blur, down-up scaling, no flips.
+- If the recognizer has fewer than ~3k training crops or some letters are very rare, add rendered synthetic
+  plates to the **training split only**.
+- Write `train_rec.py` today too, so that one Colab session can train both models.
 
 ### Phase 3 — Detector [MUST]
 - `notebooks/train_colab.ipynb`, runnable top to bottom:
@@ -94,6 +104,8 @@ requirements-train.txt # + torch, ultralytics, pandas, pyyaml, roboflow, matplot
 - 👤 The user runs the notebook on a T4 or L4 GPU.
 - Results → `reports/det_metrics.json` (mAP50, mAP50-95, P, R, CPU latency of the ONNX model) + PR curve +
   a short error grid (misses and false positives with notes).
+- Score the exported ONNX through `src/pipeline.py` as well, because that is the code the app runs.
+- Pick the confidence threshold on **val** (best F1), then report test once.
 - YOLO11n comparison: only if Day 2 ends early.
 
 ---
@@ -102,6 +114,8 @@ requirements-train.txt # + torch, ultralytics, pandas, pyyaml, roboflow, matplot
 
 ### Phase 4 — Recognizer [MUST]
 - PP-OCR baseline on `data/rec/test.csv` → plate accuracy, CER, latency → `reports/rec_baseline.json`.
+  Test it two ways for a fair comparison: full PP-OCR on the crop, and its recogniser alone on the same
+  stitched one-line crop that the CRNN gets.
 - CRNN-CTC (`train_rec.py`, AdamW + OneCycle, blank = 0): first a 200-sample overfit sanity check,
   then the full run on Colab. Save the curves to `reports/rec_curves.png`.
 - Explain in the chat: CNN + BiLSTM, what CTC solves, greedy decoding, and height → 1 / width → timesteps.
@@ -115,7 +129,9 @@ requirements-train.txt # + torch, ultralytics, pandas, pyyaml, roboflow, matplot
 ## Day 4 (Dec 18) — Scoring + deployment
 
 ### Phase 5 — End-to-end scoring [MUST]
-- Build an e2e test set from the char-level **test** images (`image_path, plate_text`).
+- Build an e2e test set from the char-level **test** images (`image_path, plate_text`). If those are only
+  cropped plates, take ~100 detector **test** images instead: pre-fill the text with PP-OCR and 👤 the user
+  corrects the CSV (~15 min).
 - `evaluate.py --e2e`: a plate counts as correct only if it is detected (IoU ≥ 0.5) and its text matches
   exactly. Report e2e accuracy, the detection-miss rate, the recognition-error rate, and CPU latency
   p50/p95. Write it all to `reports/metrics.json`, which is the only source for README numbers.
@@ -133,7 +149,8 @@ requirements-train.txt # + torch, ultralytics, pandas, pyyaml, roboflow, matplot
 - `README.md`: problem, links, architecture, how to install/train/evaluate/run, results table (from
   `reports/metrics.json`), limitations.
 - `docs/MODEL_CARD.md`: both models (architecture, data, metrics, intended use, limitations such as night,
-  glare and special-colour plates, plus a privacy note because plates are personal data).
+  glare and special-colour plates, plus a privacy note because plates are personal data). State that
+  Ultralytics YOLO is AGPL-3.0, and add a matching `LICENSE` after the user confirms.
 - `docs/DATA.md`: sources, licences, cleaning, split counts.
 - `docs/REPORT.md`: walk through the teacher's diagram (dataset → feature engineering → data pipeline →
   detection + recognition → scoring → deployment → monitoring), experiments, lessons learned.
