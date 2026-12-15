@@ -12,11 +12,11 @@ image (Object Detection) and **reads** the plate text (Object Recognition / OCR)
 - The teacher cares most that the student **understands** every step and that the product **works**.
 - Documentation (README, model card, data card) must be in English.
 
-## Accounts & links — NOT CREATED YET
-None of these exist yet. Phase 0 creates them (see PLAN.md, "Setup"). Update this section once they exist.
-- GitHub repo: `license-plate-reader` (public) → https://github.com/<github-user>/license-plate-reader
-- HF Space (Gradio, ZeroGPU, public): `license-plate-reader` → https://huggingface.co/spaces/<hf-user>/license-plate-reader
-- HF model repo for weights: `license-plate-reader-weights` → https://huggingface.co/<hf-user>/license-plate-reader-weights
+## Accounts & links
+All three are public and were created on 2026-12-15.
+- GitHub repo: https://github.com/nmq231293/license-plate-reader
+- HF Space (Gradio, ZeroGPU): https://huggingface.co/spaces/ReynoldJN/license-plate-reader
+- HF model repo for weights: https://huggingface.co/ReynoldJN/license-plate-reader-weights
 
 ## Architecture
 ```

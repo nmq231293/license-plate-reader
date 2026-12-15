@@ -17,6 +17,10 @@ Finds Vietnamese license plates in an image and reads their text. Deep Learning 
 **Status:** setup phase. The app runs in *baseline mode*: no plate detector has been trained yet, so a
 pretrained OCR model (PP-OCR) reads the whole image and text in the Vietnamese plate format is kept.
 
+**Links:** [demo Space](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) ·
+[code](https://github.com/nmq231293/license-plate-reader) ·
+[model weights](https://huggingface.co/ReynoldJN/license-plate-reader-weights)
+
 ## Planned pipeline
 
 ```
