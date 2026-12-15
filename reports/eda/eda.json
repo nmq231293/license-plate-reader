@@ -1,0 +1,16 @@
+{
+  "plate_width": {
+    "parking": {
+      "plates": 3894,
+      "median_width_px": 120.7
+    },
+    "city": {
+      "plates": 2420,
+      "median_width_px": 106.9
+    },
+    "street": {
+      "plates": 1474,
+      "median_width_px": 51.3
+    }
+  }
+}

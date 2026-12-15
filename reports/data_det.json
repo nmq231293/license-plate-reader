@@ -1,0 +1,56 @@
+{
+  "seed": 42,
+  "cleaning": {
+    "downloaded": {
+      "parking": 8254,
+      "city": 4534,
+      "street": 1618
+    },
+    "not_original": {
+      "parking": 4398,
+      "city": 2736,
+      "street": 0
+    },
+    "boxes_dropped": {
+      "parking": 0,
+      "city": 0,
+      "street": 0
+    },
+    "duplicates": {
+      "parking": 11,
+      "street": 1
+    }
+  },
+  "splits": {
+    "train": {
+      "images": 5038,
+      "plates": 5506,
+      "images_without_plate": 166,
+      "by_source": {
+        "parking": 2690,
+        "city": 1233,
+        "street": 1115
+      }
+    },
+    "val": {
+      "images": 1108,
+      "plates": 1159,
+      "images_without_plate": 61,
+      "by_source": {
+        "parking": 577,
+        "city": 281,
+        "street": 250
+      }
+    },
+    "test": {
+      "images": 1114,
+      "plates": 1123,
+      "images_without_plate": 77,
+      "by_source": {
+        "parking": 578,
+        "city": 284,
+        "street": 252
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import numpy as np
 
 REC_HEIGHT = 32
 REC_WIDTH = 192
+ROW_OVERLAP = 0.05  # chosen on the validation set with PP-OCR
 TWO_ROW_RATIO = 2.0  # crops with w/h below this are treated as two-row plates
 
 
@@ -23,10 +24,14 @@ def is_two_row(crop: np.ndarray) -> bool:
     return w / h < TWO_ROW_RATIO
 
 
-def stitch_two_rows(crop: np.ndarray) -> np.ndarray:
-    """Split a two-row plate at mid-height and place the rows side by side."""
-    half = crop.shape[0] // 2
-    return np.hstack([crop[:half], crop[half : 2 * half]])
+def stitch_two_rows(crop: np.ndarray, overlap: float = ROW_OVERLAP) -> np.ndarray:
+    """Split a two-row plate at mid-height and place the rows side by side.
+
+    Both halves reach a little past the middle, so tilted characters are not cut off.
+    """
+    h = crop.shape[0]
+    row_height = round(h * (0.5 + overlap))
+    return np.hstack([crop[:row_height], crop[h - row_height :]])
 
 
 def enhance(gray: np.ndarray) -> np.ndarray:

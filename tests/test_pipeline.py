@@ -53,10 +53,10 @@ def test_find_plates_does_not_join_distant_text():
 
 
 def test_stitch_two_rows():
-    crop = np.vstack([np.full((10, 30), 1), np.full((11, 30), 2)]).astype(np.uint8)
-    stitched = stitch_two_rows(crop)
-    assert stitched.shape == (10, 60)
-    assert (stitched[:, :30] == 1).all() and (stitched[:, 30:] == 2).all()
+    crop = np.vstack([np.full((20, 30), 1), np.full((20, 30), 2)]).astype(np.uint8)
+    stitched = stitch_two_rows(crop, overlap=0.05)
+    assert stitched.shape == (22, 60)  # each half reaches 2 px past the middle
+    assert (stitched[:20, :30] == 1).all() and (stitched[2:, 30:] == 2).all()
 
 
 def test_prepare_crop_shape_and_range():

@@ -1,0 +1,116 @@
+{
+  "skipped": {
+    "invalid_or_unreadable_text": 84,
+    "boxes_missing": 9
+  },
+  "two_row_rule_accuracy": 0.9964,
+  "splits": {
+    "train": {
+      "images": 7968,
+      "by_source": {
+        "parking": 1581,
+        "crops": 387,
+        "synthetic": 6000
+      },
+      "real_by_rows": {
+        "2": 1613,
+        "1": 355
+      },
+      "real_unique_plates": 1236,
+      "real_letters": {
+        "A": 138,
+        "B": 156,
+        "C": 107,
+        "D": 135,
+        "E": 117,
+        "F": 271,
+        "G": 69,
+        "H": 86,
+        "K": 72,
+        "L": 123,
+        "M": 135,
+        "N": 74,
+        "P": 107,
+        "R": 14,
+        "S": 112,
+        "T": 75,
+        "U": 57,
+        "V": 60,
+        "X": 82,
+        "Y": 56,
+        "Z": 26
+      }
+    },
+    "val": {
+      "images": 445,
+      "by_source": {
+        "parking": 340,
+        "crops": 105
+      },
+      "real_by_rows": {
+        "2": 382,
+        "1": 63
+      },
+      "real_unique_plates": 273,
+      "real_letters": {
+        "A": 52,
+        "B": 26,
+        "C": 23,
+        "D": 37,
+        "E": 26,
+        "F": 49,
+        "G": 33,
+        "H": 14,
+        "K": 31,
+        "L": 22,
+        "M": 31,
+        "N": 10,
+        "P": 19,
+        "R": 7,
+        "S": 28,
+        "T": 16,
+        "U": 13,
+        "V": 13,
+        "X": 11,
+        "Y": 6,
+        "Z": 10
+      }
+    },
+    "test": {
+      "images": 407,
+      "by_source": {
+        "parking": 324,
+        "crops": 83
+      },
+      "real_by_rows": {
+        "2": 293,
+        "1": 114
+      },
+      "real_unique_plates": 237,
+      "real_letters": {
+        "A": 42,
+        "B": 26,
+        "C": 17,
+        "D": 28,
+        "E": 14,
+        "F": 64,
+        "G": 33,
+        "H": 30,
+        "K": 16,
+        "L": 23,
+        "M": 37,
+        "N": 7,
+        "P": 20,
+        "R": 6,
+        "S": 15,
+        "T": 17,
+        "U": 10,
+        "V": 16,
+        "X": 6,
+        "Y": 4,
+        "Z": 2
+      }
+    }
+  },
+  "e2e_test_photos": 324
+}

@@ -10,7 +10,7 @@ import onnxruntime as ort
 
 from src.charset import ctc_greedy_decode, is_plate, normalize, pretty
 from src.layout import boxes_to_text
-from src.preprocess import crop_box, prepare_crop, to_tensor
+from src.preprocess import crop_box, is_two_row, prepare_crop, stitch_two_rows, to_tensor
 
 DET_FILE = "plate_det.onnx"
 REC_FILE = "plate_rec.onnx"
@@ -116,6 +116,12 @@ class PPOcr:
         quads = np.asarray(result.boxes)  # (N, 4 corners, 2)
         boxes = np.hstack([quads.min(axis=1), quads.max(axis=1)])
         return boxes, [normalize(t) for t in result.txts], list(result.scores)
+
+    def read_line(self, crop: np.ndarray) -> tuple[str, float]:
+        """Recognition only: treat the crop as one text line (two-row plates are stitched first)."""
+        line = stitch_two_rows(crop) if is_two_row(crop) else crop
+        result = self.engine(line, use_det=False, use_cls=False, use_rec=True)
+        return normalize(result.txts[0]), float(result.scores[0])
 
     def __call__(self, crop: np.ndarray) -> tuple[str, float]:
         boxes, texts, scores = self.lines(crop)
