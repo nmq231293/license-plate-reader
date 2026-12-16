@@ -13,10 +13,11 @@ image (Object Detection) and **reads** the plate text (Object Recognition / OCR)
 - Documentation (README, model card, data card) must be in English.
 
 ## Accounts & links
-All three are public and were created on 2026-12-15.
+Public unless marked otherwise.
 - GitHub repo: https://github.com/nmq231293/license-plate-reader
 - HF Space (Gradio, ZeroGPU): https://huggingface.co/spaces/ReynoldJN/license-plate-reader
 - HF model repo for weights: https://huggingface.co/ReynoldJN/license-plate-reader-weights
+- HF dataset repo (**private**, frozen dataset for Colab): https://huggingface.co/datasets/ReynoldJN/license-plate-reader-data
 
 ## Architecture
 ```
