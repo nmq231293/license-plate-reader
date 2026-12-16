@@ -1,23 +1,15 @@
-# Progress note (2026-12-16)
+# Progress note (2026-12-17)
 
 ## Done
-- **Phase 0:** GitHub repo, HF Space (ZeroGPU, baseline mode) and weights repo are live.
-- **Phase 1 + most of Phase 2:** data downloaded, cleaned, split and checked. **The split is frozen.**
-  Numbers: `reports/data_det.json`, `reports/data_rec.json`, figures in `reports/eda/`.
-
-Data details: `docs/DATA.md`.
-
-## In progress
-- Training code is written and tested on small samples. PP-OCR baseline scored: `reports/eval_rec.json`.
-- Training runs on Colab through `notebooks/train_colab.ipynb`. It reads the dataset from the private HF repo
-  `ReynoldJN/license-plate-reader-data` and uploads ONNX weights and reports to the weights repo.
+- **Setup:** GitHub repo, HF Space (ZeroGPU) and weights repo are live.
+- **Data:** downloaded, cleaned, split and checked. **The split is frozen.** Details: `docs/DATA.md`.
+- **Training:** CRNN and YOLO26n trained on Colab, ONNX files in the weights repo.
+- **Scoring:** `reports/eval_rec.json`, `eval_det.json`, `eval_e2e.json`. The app threshold (0.40) comes from validation.
+- **Reproducible for free:** `src/run_all.py` and `notebooks/train_free.ipynb`.
 
 ## Next steps
-1. User runs the notebook.
-2. Download the weights into `weights/` and the reports into `reports/`.
-3. Run `python -m src.evaluate det`, then `rec`, then `e2e`. Set the app threshold from `eval_det.json`.
-4. Restart the Space in trained mode, then write the docs (Phase 8).
+1. Optional: YOLO11n comparison, trained by `notebooks/train_colab.ipynb`.
+2. Update the Space to the trained models and check it.
+3. Model card, report, demo script, tag `v1.0`. Monitoring if time allows.
 
-`data/` is not in git. It is on this PC; to rebuild it, set `ROBOFLOW_API_KEY` and run:
-`python -m src.data.download`, `python -m src.data.prepare_det`, `python -m src.data.make_rec_set`,
-`python -m src.data.eda`.
+`data/` is not in git. To rebuild it, run `python -m src.run_all` (the first three steps).

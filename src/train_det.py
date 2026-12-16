@@ -39,6 +39,8 @@ def main() -> None:
     parser.add_argument("--name", default="plate")
     parser.add_argument("--project", default="runs/det", help="use a Google Drive folder on Colab")
     parser.add_argument("--epochs", type=int)
+    parser.add_argument("--batch", type=int, help="smaller for a GPU with little memory")
+    parser.add_argument("--workers", type=int)
     parser.add_argument(
         "--fraction", type=float, default=1.0, help="share of the training data (for quick tests)"
     )
@@ -50,8 +52,9 @@ def main() -> None:
 
     run_dir = Path(args.project).resolve() / args.name
     settings = yaml.safe_load(Path("configs/det_train.yaml").read_text())
-    if args.epochs:
-        settings["epochs"] = args.epochs
+    for name in ("epochs", "batch", "workers"):
+        if getattr(args, name) is not None:
+            settings[name] = getattr(args, name)
 
     last = run_dir / "weights" / "last.pt"
     if args.resume and last.exists():
@@ -69,6 +72,8 @@ def main() -> None:
         data=settings["data"],
         split="test",
         plots=True,
+        batch=settings["batch"],
+        workers=settings.get("workers", 8),
         project=str(run_dir.parent),
         name=f"{args.name}_test",
         exist_ok=True,

@@ -5,3 +5,5 @@ pandas
 pyyaml
 roboflow
 matplotlib
+onnx
+onnxscript

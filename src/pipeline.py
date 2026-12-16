@@ -14,6 +14,7 @@ from src.preprocess import crop_box, is_two_row, prepare_crop, stitch_two_rows, 
 
 DET_FILE = "plate_det.onnx"
 REC_FILE = "plate_rec.onnx"
+DET_CONF = 0.4  # best F1 on the validation split, see reports/eval_det.json
 
 
 @dataclass
@@ -179,7 +180,7 @@ class PlateReader:
     def mode(self) -> str:
         return "baseline" if self.detector is None else "trained"
 
-    def read(self, image: np.ndarray, conf: float = 0.25) -> list[Plate]:
+    def read(self, image: np.ndarray, conf: float = DET_CONF) -> list[Plate]:
         if self.detector is None:
             return [p for p in find_plates(*self.recognizer.lines(image)) if p.rec_score >= conf]
         plates = []

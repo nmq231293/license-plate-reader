@@ -46,7 +46,8 @@ def download(name: str) -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     urllib.request.urlretrieve(info["export"]["link"], archive)
     with zipfile.ZipFile(archive) as z:
-        z.extractall(target)
+        z.extractall(RAW_DIR / f"{name}_partial")
+    (RAW_DIR / f"{name}_partial").rename(target)  # only a complete download gets the final name
     archive.unlink()
     print(f"{name}: {sum(1 for _ in target.rglob('images/*'))} images")
 

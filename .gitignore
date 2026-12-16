@@ -16,3 +16,5 @@ weights/*.onnx
 .env
 .claude/
 .gradio/
+/results/
+/results.zip

@@ -9,7 +9,7 @@ import gradio as gr
 import spaces
 from huggingface_hub import hf_hub_download
 
-from src.pipeline import DET_FILE, REC_FILE, PlateReader, draw_plates
+from src.pipeline import DET_CONF, DET_FILE, REC_FILE, PlateReader, draw_plates
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("app")
@@ -73,7 +73,7 @@ demo = gr.Interface(
     fn=predict,
     inputs=[
         gr.Image(type="numpy", label="Image"),
-        gr.Slider(0.05, 0.95, value=0.25, step=0.05, label="Minimum confidence"),
+        gr.Slider(0.05, 0.95, value=DET_CONF, step=0.05, label="Minimum confidence"),
     ],
     outputs=[
         gr.Image(label="Result"),
