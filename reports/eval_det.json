@@ -1,0 +1,53 @@
+{
+  "threshold_from_val": 0.4,
+  "val": {
+    "precision": 0.9752,
+    "recall": 0.9845,
+    "f1": 0.9798
+  },
+  "test": {
+    "precision": 0.9735,
+    "recall": 0.9813,
+    "f1": 0.9774
+  },
+  "test_by_source": {
+    "parking": {
+      "precision": 0.9949,
+      "recall": 0.9898,
+      "f1": 0.9923
+    },
+    "city": {
+      "precision": 0.9682,
+      "recall": 0.9795,
+      "f1": 0.9738
+    },
+    "street": {
+      "precision": 0.9204,
+      "recall": 0.9585,
+      "f1": 0.9391
+    }
+  },
+  "latency": {
+    "p50_ms": 73.2,
+    "p95_ms": 117.0
+  },
+  "test_photos_with_a_miss": [
+    "parking_quandoi22",
+    "parking_quandoi4",
+    "parking_quandoi83",
+    "parking_quandoi86",
+    "city_Dieu_0185",
+    "city_Dieu_0293",
+    "city_Hung_0030",
+    "city_Tgmt_0837",
+    "city_Dieu_0005",
+    "street_annguyen3528_11",
+    "street_annguyen3528_128",
+    "street_annguyen3528_149",
+    "street_annguyen3528_5273",
+    "street_annguyen3528_5274",
+    "street_annguyen3528_76",
+    "street_annguyen3528_8025",
+    "street_annguyen3528_8056"
+  ]
+}

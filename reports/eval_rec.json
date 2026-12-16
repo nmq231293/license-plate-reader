@@ -10,8 +10,8 @@
       "parking_accuracy": 0.8488,
       "crops_accuracy": 0.759,
       "latency": {
-        "p50_ms": 637.5,
-        "p95_ms": 1645.6
+        "p50_ms": 631.7,
+        "p95_ms": 1673.3
       },
       "mix_ups": [
         [
@@ -64,8 +64,8 @@
       "parking_accuracy": 0.8549,
       "crops_accuracy": 0.9036,
       "latency": {
-        "p50_ms": 26.3,
-        "p95_ms": 49.2
+        "p50_ms": 25.8,
+        "p95_ms": 41.8
       },
       "mix_ups": [
         [
@@ -107,6 +107,60 @@
         [
           "M->H",
           2
+        ]
+      ]
+    },
+    "crnn": {
+      "plate_accuracy": 0.9386,
+      "cer": 0.0072,
+      "one_row_accuracy": 0.9737,
+      "two_row_accuracy": 0.9249,
+      "parking_accuracy": 0.9383,
+      "crops_accuracy": 0.9398,
+      "latency": {
+        "p50_ms": 3.7,
+        "p95_ms": 10.5
+      },
+      "mix_ups": [
+        [
+          "C->L",
+          2
+        ],
+        [
+          "1->4",
+          2
+        ],
+        [
+          "1->3",
+          1
+        ],
+        [
+          "2->7",
+          1
+        ],
+        [
+          "9->8",
+          1
+        ],
+        [
+          "6->4",
+          1
+        ],
+        [
+          "D->B",
+          1
+        ],
+        [
+          "8->6",
+          1
+        ],
+        [
+          "5->6",
+          1
+        ],
+        [
+          "K->X",
+          1
         ]
       ]
     }
