@@ -14,8 +14,6 @@ pinned: false
 
 Finds Vietnamese license plates in an image and reads their text. Deep Learning course capstone.
 
-**Status:** both models are trained and scored (`reports/eval_*.json`). The full write-up is still to come.
-
 **Links:** [demo Space](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) ·
 [code](https://github.com/nmq231293/license-plate-reader) ·
 [model weights](https://huggingface.co/ReynoldJN/license-plate-reader-weights)
@@ -27,6 +25,24 @@ image -> YOLO plate detector -> crop + preprocess -> recogniser (own CRNN-CTC) -
 ```
 
 All models run as ONNX on CPU. PyTorch is only needed for training.
+
+## Results
+
+Measured on test photos that were never used for training or tuning. PP-OCR is a pretrained OCR model, used as the
+baseline with the same plate detector.
+
+| | This project (CRNN) | PP-OCR, best setup for each row |
+|---|---|---|
+| Plate text completely right, 407 plate crops | **93.9%** | 86.5% |
+| of these, two-row plates | **92.5%** | 84.6% |
+| Found and read completely right, 324 full photos | **92.9%** | 88.6% |
+| Median time per full photo, laptop CPU | **78 ms** | 707 ms |
+
+The detector finds 98.1% of the plates in 1,114 test photos, with 97.4% precision. Main limits: tiny or blurred plates,
+similar characters such as C and L, and full photos scored on one parking-lot source only.
+
+Documents: [report](https://github.com/nmq231293/license-plate-reader/blob/main/docs/REPORT.md) · [data](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DATA.md) · [model card](https://github.com/nmq231293/license-plate-reader/blob/main/docs/MODEL_CARD.md) ·
+[demo script](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DEMO.md)
 
 ## Try the trained models
 
@@ -61,6 +77,23 @@ python -m src.run_all --quick    # optional: 1 epoch, only checks that everythin
 python -m src.run_all
 ```
 
+`run_all.py` contains no training code. It only starts these scripts in order, and each one also runs on its own with
+`python -m <script>`:
+
+| Step | Script | What it does | Result |
+|---|---|---|---|
+| `download` | `src.data.download` | Downloads the four public datasets | `data/raw/` |
+| `det-data` | `src.data.prepare_det` | Removes bad photos and duplicates, splits the rest | `data/det/` |
+| `rec-data` | `src.data.make_rec_set` | Cuts out plates with their text, draws synthetic ones | `data/rec/` |
+| `train-rec` | `src.train_rec` | Trains the CRNN that reads plates | `runs/rec/best.pt` |
+| `export-rec` | `src.export_rec` | Converts the CRNN to ONNX and checks it | `weights/plate_rec.onnx` |
+| `train-det` | `src.train_det` | Trains and converts YOLO26n, which finds plates | `weights/plate_det.onnx` |
+| `score-rec` | `src.evaluate rec` | Compares the CRNN with PP-OCR on plate crops | `reports/eval_rec.json` |
+| `score-det` | `src.evaluate det` | Chooses the threshold on validation, scores on test | `reports/eval_det.json` |
+| `score-e2e` | `src.evaluate e2e` | Scores the full pipeline on whole photos | `reports/eval_e2e.json` |
+
+To continue from one step, use for example `python -m src.run_all --from train-det`.
+
 - **NVIDIA GPU:** first install PyTorch with CUDA, using the command from
   [pytorch.org](https://pytorch.org/get-started/locally/). The default Windows package only uses the CPU.
 - **Out of GPU memory:** add `--batch 4`. The default depends on the GPU memory.
@@ -89,3 +122,5 @@ pytest
 | `src/layout.py` | Puts characters or text pieces in reading order |
 | `src/charset.py` | Character set, plate format, CTC decoding |
 | `src/metrics.py` | Plate accuracy and character error rate |
+| `src/monitor.py` | Request log, error rate and alert for the app |
+| `src/models/crnn.py` | The CRNN architecture |
