@@ -5,7 +5,7 @@
 - Free way to run everything: `src/run_all.py`, `notebooks/train_free.ipynb`.
 - Documents: `README.md`, `docs/REPORT.md`, `docs/DATA.md`, `docs/MODEL_CARD.md`, `docs/DEMO.md`.
 
+- `LICENSE`: AGPL-3.0, the same as Ultralytics YOLO. Version `v1.0` is tagged.
+
 ## Open
-1. `LICENSE` file: the owner decides (Ultralytics YOLO is AGPL-3.0).
-2. Final read-through by the owner, then tag `v1.0`.
-3. Optional: FastAPI + Docker, more plates for the recogniser.
+1. Optional: FastAPI + Docker, more plates for the recogniser.

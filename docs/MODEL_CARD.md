@@ -66,6 +66,7 @@ does not log plate texts. Anyone who uses the models on real traffic must follow
 
 ## Licences
 
-- The detector was trained with Ultralytics YOLO, which is licensed under AGPL-3.0.
+- The detector was trained with Ultralytics YOLO, which is licensed under AGPL-3.0. The code of this project uses the
+  same licence.
 - Training data: see [DATA.md](DATA.md).
 - PP-OCR, used as the baseline, comes from PaddleOCR through `rapidocr` (both Apache-2.0).

@@ -124,3 +124,9 @@ pytest
 | `src/metrics.py` | Plate accuracy and character error rate |
 | `src/monitor.py` | Request log, error rate and alert for the app |
 | `src/models/crnn.py` | The CRNN architecture |
+
+## Licence
+
+The code is licensed under [AGPL-3.0](https://github.com/nmq231293/license-plate-reader/blob/main/LICENSE), the same
+licence as Ultralytics YOLO, which trains the detector. The training photos keep the licences of their sources, listed in
+[DATA.md](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DATA.md).
