@@ -1,0 +1,19 @@
+# Ultralytics training settings for the plate detector
+data: configs/plate_det.yaml
+epochs: 60
+patience: 15        # stop when validation has not improved for 15 epochs
+imgsz: 640
+batch: 32
+seed: 42
+
+# Augmentation
+hsv_h: 0.015        # small colour shift: white, yellow, blue and red plates must keep their look
+hsv_s: 0.6          # washed-out or strong colours
+hsv_v: 0.5          # day and night
+degrees: 5.0        # tilted camera
+perspective: 0.0005 # seen from the side or above
+translate: 0.1
+scale: 0.5          # near and far vehicles
+fliplr: 0.5         # fine here: the detector finds plates, it does not read them
+mosaic: 1.0         # four photos in one: more small plates and varied backgrounds
+close_mosaic: 10    # last 10 epochs on normal photos, like in real use
