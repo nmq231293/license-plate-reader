@@ -2,6 +2,7 @@
 
 import logging
 import os
+import time
 from functools import cache
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import gradio as gr
 import spaces
 from huggingface_hub import hf_hub_download
 
+from src.monitor import Monitor
 from src.pipeline import DET_CONF, DET_FILE, REC_FILE, PlateReader, draw_plates
 
 logging.basicConfig(level=logging.INFO)
@@ -17,7 +19,8 @@ log = logging.getLogger("app")
 MODE_NOTES = {
     "baseline": "**Baseline mode.** No trained plate detector is loaded yet. A general pretrained OCR model "
     "(PP-OCR) reads all text in the image, and text that looks like a Vietnamese plate is kept.",
-    "trained": "**Trained mode.** A fine-tuned YOLO model finds the plates, then a recogniser reads them.",
+    "trained": "Upload a photo of a vehicle. A fine-tuned YOLO26n model finds the plates, then our own "
+    "CRNN model reads them. Plate numbers are not logged.",
 }
 
 
@@ -39,6 +42,7 @@ def download_weights() -> None:
 download_weights()
 MODE = "trained" if Path("weights", DET_FILE).exists() else "baseline"
 log.info("Running in %s mode", MODE)
+monitor = Monitor()
 
 
 @cache
@@ -47,7 +51,7 @@ def get_reader() -> PlateReader:
     return PlateReader()
 
 
-@spaces.GPU(duration=30)  # runs in a worker process on a ZeroGPU Space, does nothing elsewhere
+@spaces.GPU(duration=15)  # runs in a worker process on a ZeroGPU Space, does nothing elsewhere
 def read_plates(image, conf):
     return get_reader().read(image, conf)
 
@@ -56,7 +60,13 @@ def predict(image, conf):
     if image is None:
         raise gr.Error("Please upload an image first.")
     bgr = image[:, :, ::-1].copy()
-    plates = read_plates(bgr, conf)
+    start = time.perf_counter()
+    try:
+        plates = read_plates(bgr, conf)
+    except Exception as error:
+        monitor.record(time.perf_counter() - start, error=type(error).__name__)
+        raise
+    monitor.record(time.perf_counter() - start, [p.rec_score for p in plates])
     rows = [
         [
             p.display,
@@ -66,7 +76,7 @@ def predict(image, conf):
         ]
         for p in plates
     ]
-    return draw_plates(bgr, plates)[:, :, ::-1], rows
+    return draw_plates(bgr, plates)[:, :, ::-1], rows, monitor.summary()
 
 
 demo = gr.Interface(
@@ -78,6 +88,7 @@ demo = gr.Interface(
     outputs=[
         gr.Image(label="Result"),
         gr.Dataframe(headers=["Plate", "Valid format", "Detection", "Reading"], label="Plates"),
+        gr.Markdown(label="Monitoring", show_label=True, container=True),
     ],
     title="Vietnamese License Plate Reader",
     description=MODE_NOTES[MODE],
