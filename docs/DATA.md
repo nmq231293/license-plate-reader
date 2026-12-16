@@ -37,7 +37,8 @@ The source has no class for the letter **R**. Real examples of it come only from
 
 ## Split
 
-70 / 15 / 15 with seed 42, shared by both tasks and frozen. Whole groups are assigned to one split:
+70 / 15 / 15 with seed 42, shared by both tasks and frozen in `src/data/split.csv`, so a rebuilt dataset has the same
+train, validation and test photos. Only the synthetic training plates differ. Whole groups are assigned to one split:
 
 - `parking`: all photos with the same plate number
 - `city`, `street`: blocks of 20 neighbouring shots, which often show the same vehicle
@@ -59,6 +60,11 @@ not the official plate font.
 
 ## Known limits
 
+- The sources contain shifted or zoomed copies of some photos that the clean-up did not catch. All copies of a labelled
+  plate are in the same split. Parking photos without a text label (about 1,600 of 3,845) are grouped by the PP-OCR reading, so
+  a misread copy could end up in another split. This can only affect the detector scores.
+- The test sets have fewer distinct plates than photos: 237 in the 407 plate crops, 163 in the 324 full photos. The
+  reports therefore also give the accuracy per distinct plate.
 - About half of the photos come from the same parking lot, so scores on that source are easier to reach.
 - `city` images were stretched to a square by the source, so plates there look slightly distorted.
 - Few blue, red and yellow plates have text labels.

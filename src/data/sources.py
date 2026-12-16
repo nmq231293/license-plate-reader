@@ -10,6 +10,7 @@ from src.layout import boxes_to_text
 
 RAW_DIR = Path("data/raw")
 LABEL_FIXES = Path(__file__).with_name("label_fixes.csv")
+FROZEN_SPLIT = Path(__file__).with_name("split.csv")
 
 # Class n of the character dataset is the n-th character here. The dataset has no class for R.
 CHAR_CLASSES = "123456789ABCDEFGHKLMNPSTUVXYZ0"
@@ -35,6 +36,17 @@ def read_labels(image_path: Path) -> tuple[list[int], np.ndarray]:
         classes.append(int(cls))
         boxes.append(box)
     return classes, np.clip(np.array(boxes, dtype=float).reshape(-1, 4), 0, 1)
+
+
+def read_frozen_split(task: str) -> dict[str, str]:
+    """File name -> train/val/test. Everyone who rebuilds the data gets exactly the split of our reports.
+
+    Without split.csv, prepare_det.py and make_rec_set.py make a new split.
+    """
+    if not FROZEN_SPLIT.exists():
+        return {}
+    with open(FROZEN_SPLIT, encoding="utf-8") as f:
+        return {row["file"]: row["split"] for row in csv.DictReader(f) if row["task"] == task}
 
 
 def read_char_texts() -> dict[str, tuple[str, Path]]:

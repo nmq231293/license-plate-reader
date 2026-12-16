@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 
 from src.charset import is_plate
-from src.data.sources import list_images, read_char_texts, read_labels
+from src.data.sources import list_images, read_char_texts, read_frozen_split, read_labels
 from src.pipeline import PPOcr
 from src.preprocess import crop_box
 
@@ -96,7 +96,12 @@ def assign_splits(records: list[dict]) -> None:
                 record["split"] = split
 
 
+def file_stem(record: dict) -> str:
+    return f"{record['source']}_{record['name'].strip('-')}"
+
+
 def main() -> None:
+    frozen = read_frozen_split("det")
     log = defaultdict(Counter)
     records, hashes = [], []
     for source, pattern in KEEP.items():
@@ -104,7 +109,7 @@ def main() -> None:
         log["downloaded"][source] = len(photos)
         photos = {n: p for n, p in photos.items() if pattern.fullmatch(n)}
         log["not_original"][source] = log["downloaded"][source] - len(photos)
-        texts = parking_texts(photos) if source == "parking" else {}
+        texts = parking_texts(photos) if source == "parking" and not frozen else {}
         for name, path in photos.items():
             image = cv2.imread(str(path))
             labels = read_labels(path)[1]
@@ -121,7 +126,11 @@ def main() -> None:
             h, w = image.shape[:2]
             records.append({"name": name, "source": source, "group": group_name(source, name, texts)})
             records[-1] |= {"width": w, "height": h, "boxes": boxes, "path": path}
-    assign_splits(records)
+    if frozen:
+        for record in records:
+            record["split"] = frozen[file_stem(record)]
+    else:
+        assign_splits(records)
 
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
@@ -132,7 +141,7 @@ def main() -> None:
         writer = csv.writer(f)
         writer.writerow(["file", "split", "source", "name", "group", "width", "height", "plates"])
         for r in records:
-            stem = f"{r['source']}_{r['name'].strip('-')}"
+            stem = file_stem(r)
             shutil.copy(r["path"], OUT_DIR / "images" / r["split"] / f"{stem}.jpg")
             centre, size = (r["boxes"][:, :2] + r["boxes"][:, 2:]) / 2, r["boxes"][:, 2:] - r["boxes"][:, :2]
             lines = [f"0 {cx:.6f} {cy:.6f} {w:.6f} {h:.6f}" for cx, cy, w, h in np.hstack([centre, size])]

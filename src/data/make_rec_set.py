@@ -17,7 +17,7 @@ import numpy as np
 from src.charset import is_plate, normalize
 from src.data.prepare_det import OUT_DIR as DET_DIR
 from src.data.prepare_det import SEED, SHARES
-from src.data.sources import list_images, read_char_texts, read_labels
+from src.data.sources import list_images, read_char_texts, read_frozen_split, read_labels
 from src.data.synth_plates import draw_plate
 from src.layout import group_rows
 from src.preprocess import crop_box, is_two_row
@@ -58,13 +58,16 @@ def main() -> None:
     valid = {n: v for n, v in labels.items() if is_plate(v[0])}
     skipped = Counter(invalid_or_unreadable_text=len(labels) - len(valid))
 
-    # Plates seen only as crops (ndata) have no split yet. Whole plates, not images, are assigned.
     rng = random.Random(SEED)
-    new_texts = sorted({text for text, _ in valid.values()} - set(split_of))
-    rng.shuffle(new_texts)
-    n_test, n_val = (round(SHARES[s] * len(new_texts)) for s in ("test", "val"))
-    for i, text in enumerate(new_texts):
-        split_of[text] = "test" if i < n_test else "val" if i < n_test + n_val else "train"
+    split_by_name = read_frozen_split("rec")
+    if not split_by_name:
+        # Plates seen only as crops (ndata) have no split yet. Whole plates, not images, are assigned.
+        new_texts = sorted({text for text, _ in valid.values()} - set(split_of))
+        rng.shuffle(new_texts)
+        n_test, n_val = (round(SHARES[s] * len(new_texts)) for s in ("test", "val"))
+        for i, text in enumerate(new_texts):
+            split_of[text] = "test" if i < n_test else "val" if i < n_test + n_val else "train"
+        split_by_name = {name: split_of[text] for name, (text, _) in valid.items()}
 
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
@@ -85,13 +88,13 @@ def main() -> None:
                 skipped["several_plates"] += 1
                 continue
             rule_ok.append(is_two_row(crop) == (rows == 2))
-            save(name, crop, text, split_of[text], "parking", rows)
-            if split_of[text] == "test" and name in det_file:
+            save(name, crop, text, split_by_name[name], "parking", rows)
+            if split_by_name[name] == "test" and name in det_file:
                 e2e.append([det_file[name], text, rows])
         elif len(boxes) < len(text) - 1:
             skipped["boxes_missing"] += 1
         else:
-            save(name, unstretch_crop(path, rows), text, split_of[text], "crops", rows)
+            save(name, unstretch_crop(path, rows), text, split_by_name[name], "crops", rows)
 
     for i in range(SYNTHETIC):
         crop, text, rows = draw_plate(rng)
