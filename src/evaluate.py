@@ -10,7 +10,7 @@ import csv
 import json
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import cv2
@@ -44,6 +44,14 @@ def timed(function, *args):
     return result, time.perf_counter() - start
 
 
+def accuracy_per_plate(correct: list[bool], texts: list[str]) -> float:
+    """Average over distinct plates, so a vehicle with many photos does not count more than others."""
+    by_plate = defaultdict(list)
+    for ok, text in zip(correct, texts, strict=True):
+        by_plate[text].append(ok)
+    return round(float(np.mean([np.mean(results) for results in by_plate.values()])), 4)
+
+
 def recognizers() -> dict:
     ocr = PPOcr()
     models = {"ppocr_full": ocr, "ppocr_line": ocr.read_line}  # line: no text detection, stitched rows
@@ -69,7 +77,7 @@ def evaluate_rec(split: str = "test") -> None:
         rows = list(csv.DictReader(f))
     crops = [cv2.imread(str(REC_DIR / "images" / r["file"])) for r in rows]
     targets = [r["text"] for r in rows]
-    report = {"split": split, "plates": len(rows), "models": {}}
+    report = {"split": split, "plates": len(rows), "distinct_plates": len(set(targets)), "models": {}}
     for name, read in recognizers().items():
         results = [timed(read, crop) for crop in crops]
         predictions = [text for (text, _), _ in results]
@@ -80,6 +88,9 @@ def evaluate_rec(split: str = "test") -> None:
 
         report["models"][name] = {
             "plate_accuracy": round(plate_accuracy(predictions, targets), 4),
+            "accuracy_per_distinct_plate": accuracy_per_plate(
+                [p == t for p, t in zip(predictions, targets, strict=True)], targets
+            ),
             "cer": round(cer(predictions, targets), 4),
             "one_row_accuracy": accuracy_where("rows", "1"),
             "two_row_accuracy": accuracy_where("rows", "2"),
@@ -100,15 +111,14 @@ def iou(box: np.ndarray, others: np.ndarray) -> np.ndarray:
     return overlap / ((box[2:] - box[:2]).prod() + (others[:, 2:] - others[:, :2]).prod(axis=1) - overlap)
 
 
-def match(boxes: np.ndarray, truth: np.ndarray) -> list[bool]:
-    """For each predicted box (best score first): does it hit a plate that is not taken yet?"""
+def match(boxes: np.ndarray, truth: np.ndarray) -> list[int]:
+    """For each predicted box (best score first): index of the plate it hits (once per plate), or -1."""
     free, hits = np.ones(len(truth), bool), []
     for box in boxes:
         overlaps = np.where(free, iou(box, truth), 0) if len(truth) else np.zeros(1)
-        hit = bool(overlaps.max() >= IOU_MATCH)
-        hits.append(hit)
-        if hit:
-            free[overlaps.argmax()] = False
+        hits.append(int(overlaps.argmax()) if overlaps.max() >= IOU_MATCH else -1)
+        if hits[-1] >= 0:
+            free[hits[-1]] = False
     return hits
 
 
@@ -126,13 +136,17 @@ def run_detector(detector: PlateDetector, split: str) -> list[dict]:
         image = cv2.imread(str(DET_DIR / "images" / split / f"{row['file']}.jpg"))
         (boxes, scores), seconds = timed(detector, image, 0.05)
         truth = read_truth(DET_DIR / "labels" / split / f"{row['file']}.txt", *image.shape[1::-1])
-        hits = match(boxes, truth)
+        matched = match(boxes, truth)
+        found_with = dict(zip(matched, scores, strict=True))  # plate index -> score of its box
+        input_scale = detector.size / max(image.shape[:2])
         results.append(
             {
                 "file": row["file"],
                 "source": row["source"],
                 "scores": scores,
-                "hits": hits,
+                "hits": [i >= 0 for i in matched],
+                "plate_widths": [float(w) for w in (truth[:, 2] - truth[:, 0]) * input_scale],
+                "plate_scores": [float(found_with.get(i, 0)) for i in range(len(truth))],
                 "plates": len(truth),
             }
             | {"seconds": seconds}
@@ -146,6 +160,20 @@ def precision_recall(results: list[dict], threshold: float) -> dict:
     precision, recall = sum(kept) / max(1, len(kept)), sum(kept) / max(1, plates)
     f1 = 2 * precision * recall / max(1e-9, precision + recall)
     return {"precision": round(precision, 4), "recall": round(recall, 4), "f1": round(f1, 4)}
+
+
+def recall_by_width(results: list[dict], threshold: float) -> dict:
+    """Recall for small and large plates. Width in pixels after the photo is resized for the detector."""
+    widths = np.array([w for r in results for w in r["plate_widths"]])
+    found = np.array([s for r in results for s in r["plate_scores"]]) >= threshold
+    table = {}
+    for low, high in ((0, 20), (20, 40), (40, 80), (80, 640)):
+        chosen = (widths >= low) & (widths < high)
+        table[f"{low}-{high}"] = {
+            "plates": int(chosen.sum()),
+            "recall": round(float(found[chosen].mean()), 4) if chosen.any() else None,
+        }
+    return table
 
 
 def evaluate_det() -> None:
@@ -167,6 +195,7 @@ def evaluate_det() -> None:
             source: precision_recall([r for r in test if r["source"] == source], threshold)
             for source in ("parking", "city", "street")
         },
+        "test_recall_by_plate_width": recall_by_width(test, threshold),
         "latency": latency([r["seconds"] for r in test]),
         "test_photos_with_a_miss": misses,
     }
@@ -182,9 +211,15 @@ def evaluate_e2e() -> None:
     detector = PlateDetector(WEIGHTS / DET_FILE)
     with open("data/e2e_test.csv", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    report = {"photos": len(rows), "detection_threshold": threshold, "models": {}}
+    plates = [row["text"] for row in rows]
+    report = {
+        "photos": len(rows),
+        "distinct_plates": len(set(plates)),
+        "detection_threshold": threshold,
+        "models": {},
+    }
     for name, read in recognizers().items():
-        outcome, seconds, wrong = Counter(), [], []
+        outcome, correct, seconds, wrong = Counter(), [], [], []
         for row in rows:
             image = cv2.imread(str(DET_DIR / "images" / row["image"]))
             label = (DET_DIR / "labels" / row["image"]).with_suffix(".txt")
@@ -194,15 +229,17 @@ def evaluate_e2e() -> None:
             texts = [read(crop_box(image, box))[0] for box in boxes]
             seconds.append(time.perf_counter() - start)
             hits = match(boxes, truth)
-            if True not in hits:
+            correct.append(0 in hits and texts[hits.index(0)] == row["text"])
+            if 0 not in hits:  # these photos have exactly one plate
                 outcome["missed"] += 1
-            elif texts[hits.index(True)] == row["text"]:
+            elif correct[-1]:
                 outcome["correct"] += 1
             else:
                 outcome["misread"] += 1
-                wrong.append([row["image"], row["text"], texts[hits.index(True)]])
+                wrong.append([row["image"], row["text"], texts[hits.index(0)]])
         report["models"][name] = {
             "accuracy": round(outcome["correct"] / len(rows), 4),
+            "accuracy_per_distinct_plate": accuracy_per_plate(correct, plates),
             "detection_miss_rate": round(outcome["missed"] / len(rows), 4),
             "misread_rate": round(outcome["misread"] / len(rows), 4),
             "latency": latency(seconds),

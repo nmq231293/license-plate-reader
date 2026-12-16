@@ -1,14 +1,16 @@
 {
   "photos": 324,
+  "distinct_plates": 163,
   "detection_threshold": 0.4,
   "models": {
     "ppocr_full": {
       "accuracy": 0.8858,
+      "accuracy_per_distinct_plate": 0.8883,
       "detection_miss_rate": 0.0,
       "misread_rate": 0.1142,
       "latency": {
-        "p50_ms": 691.0,
-        "p95_ms": 1624.9
+        "p50_ms": 706.7,
+        "p95_ms": 1572.3
       },
       "misread": [
         [
@@ -200,11 +202,12 @@
     },
     "ppocr_line": {
       "accuracy": 0.8519,
+      "accuracy_per_distinct_plate": 0.824,
       "detection_miss_rate": 0.0,
       "misread_rate": 0.1481,
       "latency": {
-        "p50_ms": 105.0,
-        "p95_ms": 149.7
+        "p50_ms": 107.8,
+        "p95_ms": 151.9
       },
       "misread": [
         [
@@ -451,11 +454,12 @@
     },
     "crnn": {
       "accuracy": 0.929,
+      "accuracy_per_distinct_plate": 0.9192,
       "detection_miss_rate": 0.0,
       "misread_rate": 0.071,
       "latency": {
-        "p50_ms": 82.8,
-        "p95_ms": 124.3
+        "p50_ms": 77.8,
+        "p95_ms": 122.6
       },
       "misread": [
         [

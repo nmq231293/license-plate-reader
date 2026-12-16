@@ -1,17 +1,19 @@
 {
   "split": "test",
   "plates": 407,
+  "distinct_plates": 237,
   "models": {
     "ppocr_full": {
       "plate_accuracy": 0.8305,
+      "accuracy_per_distinct_plate": 0.8386,
       "cer": 0.1,
       "one_row_accuracy": 0.7895,
       "two_row_accuracy": 0.8464,
       "parking_accuracy": 0.8488,
       "crops_accuracy": 0.759,
       "latency": {
-        "p50_ms": 631.7,
-        "p95_ms": 1673.3
+        "p50_ms": 643.1,
+        "p95_ms": 1696.8
       },
       "mix_ups": [
         [
@@ -58,14 +60,15 @@
     },
     "ppocr_line": {
       "plate_accuracy": 0.8649,
+      "accuracy_per_distinct_plate": 0.8638,
       "cer": 0.0181,
       "one_row_accuracy": 0.9825,
       "two_row_accuracy": 0.8191,
       "parking_accuracy": 0.8549,
       "crops_accuracy": 0.9036,
       "latency": {
-        "p50_ms": 25.8,
-        "p95_ms": 41.8
+        "p50_ms": 27.5,
+        "p95_ms": 46.0
       },
       "mix_ups": [
         [
@@ -112,14 +115,15 @@
     },
     "crnn": {
       "plate_accuracy": 0.9386,
+      "accuracy_per_distinct_plate": 0.9319,
       "cer": 0.0072,
       "one_row_accuracy": 0.9737,
       "two_row_accuracy": 0.9249,
       "parking_accuracy": 0.9383,
       "crops_accuracy": 0.9398,
       "latency": {
-        "p50_ms": 3.7,
-        "p95_ms": 10.5
+        "p50_ms": 3.6,
+        "p95_ms": 13.9
       },
       "mix_ups": [
         [
