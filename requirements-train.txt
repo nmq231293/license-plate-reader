@@ -1,6 +1,6 @@
 -r requirements.txt
 torch
-ultralytics
+ultralytics==8.4.242
 pandas
 pyyaml
 roboflow

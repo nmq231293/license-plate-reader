@@ -14,6 +14,23 @@ import yaml
 from ultralytics import YOLO
 
 from src.pipeline import DET_FILE
+from src.plots import SERIES, plt
+
+
+def plot_pr_curve(box, target: str) -> None:
+    """Our own plot, because Ultralytics changes its plot file names between versions."""
+    recall, precision = box.curves_results[0][:2]
+    fig, ax = plt.subplots(figsize=(4.8, 3.6))
+    ax.plot(recall, precision[0], color=SERIES[0], lw=2)
+    ax.set(
+        title=f"Plate detection on test, mAP50 {box.map50:.3f}",
+        xlabel="recall",
+        ylabel="precision",
+        xlim=(0, 1),
+        ylim=(0, 1.02),
+    )
+    fig.tight_layout()
+    fig.savefig(target)
 
 
 def main() -> None:
@@ -67,12 +84,8 @@ def main() -> None:
     }
     Path(f"reports/det_{args.name}.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
-    for source, target in (
-        (run_dir / "results.csv", f"reports/det_{args.name}_history.csv"),
-        (Path(metrics.save_dir) / "BoxPR_curve.png", f"reports/det_{args.name}_pr_curve.png"),
-    ):
-        if source.exists():
-            shutil.copy(source, target)
+    shutil.copy(run_dir / "results.csv", f"reports/det_{args.name}_history.csv")
+    plot_pr_curve(metrics.box, f"reports/det_{args.name}_pr_curve.png")
 
     if not args.no_export:
         onnx_path = best.export(format="onnx", imgsz=settings["imgsz"], dynamic=False, simplify=False)
