@@ -1,0 +1,114 @@
+{
+  "split": "test",
+  "plates": 407,
+  "models": {
+    "ppocr_full": {
+      "plate_accuracy": 0.8305,
+      "cer": 0.1,
+      "one_row_accuracy": 0.7895,
+      "two_row_accuracy": 0.8464,
+      "parking_accuracy": 0.8488,
+      "crops_accuracy": 0.759,
+      "latency": {
+        "p50_ms": 637.5,
+        "p95_ms": 1645.6
+      },
+      "mix_ups": [
+        [
+          "4->1",
+          3
+        ],
+        [
+          "C->L",
+          2
+        ],
+        [
+          "7->1",
+          2
+        ],
+        [
+          "9->Y",
+          2
+        ],
+        [
+          "4->L",
+          2
+        ],
+        [
+          "D->0",
+          2
+        ],
+        [
+          "D->E",
+          2
+        ],
+        [
+          "1->9",
+          2
+        ],
+        [
+          "T->1",
+          1
+        ],
+        [
+          "L->1",
+          1
+        ]
+      ]
+    },
+    "ppocr_line": {
+      "plate_accuracy": 0.8649,
+      "cer": 0.0181,
+      "one_row_accuracy": 0.9825,
+      "two_row_accuracy": 0.8191,
+      "parking_accuracy": 0.8549,
+      "crops_accuracy": 0.9036,
+      "latency": {
+        "p50_ms": 26.3,
+        "p95_ms": 49.2
+      },
+      "mix_ups": [
+        [
+          "G->6",
+          5
+        ],
+        [
+          "1->7",
+          5
+        ],
+        [
+          "M->N",
+          5
+        ],
+        [
+          "4->L",
+          4
+        ],
+        [
+          "D->0",
+          4
+        ],
+        [
+          "B->8",
+          3
+        ],
+        [
+          "8->P",
+          2
+        ],
+        [
+          "0->U",
+          2
+        ],
+        [
+          "S->5",
+          2
+        ],
+        [
+          "M->H",
+          2
+        ]
+      ]
+    }
+  }
+}
