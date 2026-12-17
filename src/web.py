@@ -1,6 +1,7 @@
 """Texts and HTML of the demo page. The look is in assets/style.css, the logic in app.py."""
 
 from html import escape
+from pathlib import Path
 
 from src.pipeline import Plate
 
@@ -16,10 +17,12 @@ SAMPLES = [
     ("assets/samples/distant.jpg", "Far away"),
 ]
 
-# Narrow font for headings and plates. The text font is set in app.py.
-FONTS = (
+# Narrow font for headings and plates (the text font is set in app.py), and our styles. They go into the page head,
+# because Gradio changes style sheets passed with css_paths, and differently on Hugging Face than locally.
+HEAD = (
     '<link rel="stylesheet" '
     'href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">'
+    f"<style>{Path('assets/style.css').read_text(encoding='utf-8')}</style>"
 )
 
 HERO = """

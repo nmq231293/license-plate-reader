@@ -115,4 +115,4 @@ font = [gr.themes.GoogleFont("Barlow", weights=(400, 600)), "system-ui", "sans-s
 theme = gr.themes.Base(primary_hue="blue", neutral_hue="slate", font=font)
 
 if __name__ == "__main__":
-    demo.launch(theme=theme, css_paths="assets/style.css", head=web.FONTS)
+    demo.launch(theme=theme, head=web.HEAD)
