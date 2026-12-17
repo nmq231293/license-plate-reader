@@ -1,0 +1,8 @@
+# The API needs neither rapidocr (baseline only) nor torch
+numpy
+opencv-python-headless
+onnxruntime
+huggingface_hub
+fastapi
+uvicorn
+python-multipart

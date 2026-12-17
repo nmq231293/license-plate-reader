@@ -1,0 +1,6 @@
+# Only what the Dockerfile copies
+*
+!requirements-api.txt
+!src/
+!api/
+**/__pycache__

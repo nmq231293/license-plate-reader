@@ -17,6 +17,23 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt ruff pytest
+      - run: pip install -r requirements.txt -r requirements-api.txt ruff pytest httpx
       - run: ruff check .
       - run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t plate-reader .
+      - name: Start the API and read a sample photo
+        run: |
+          docker run --rm --network none plate-reader \
+            python -c "from src.pipeline import PlateReader; assert PlateReader().mode == 'trained'"
+          docker run -d --name api -p 8000:8000 plate-reader
+          curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors localhost:8000/health
+          curl --silent --show-error --fail -F file=@assets/samples/car.jpg localhost:8000/predict | tee answer.json
+          grep -q '"display":"30A-375.19"' answer.json
+          docker image ls plate-reader
+      - if: failure()
+        run: docker logs api
