@@ -25,6 +25,6 @@ jobs:
           SPACE: ${{ vars.HF_USERNAME }}/license-plate-reader
         run: |
           hf upload "$SPACE" . . --repo-type space \
-            --include "app.py" --include "README.md" --include "requirements.txt" --include "src/*" \
+            --include "app.py" --include "README.md" --include "requirements.txt" --include "src/*" --include "assets/*" \
             --delete "src/*" \
             --commit-message "Sync from GitHub ${GITHUB_SHA::7}"

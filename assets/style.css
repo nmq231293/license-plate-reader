@@ -1,0 +1,85 @@
+/* Written without the font shorthand: Gradio rewrites this file and can lose it. */
+/* Look of the demo page: a blue Vietnamese direction sign, white plates and yellow road paint */
+:root {
+  --sign: #0a4f9e;
+  --paint: #f7b500;
+  --ink: #15181d;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+.gradio-container { max-width: 1120px !important; margin: 0 auto !important; }
+.gradio-container .html-container { padding: 0 !important; }
+.gradio-container h1, .gradio-container h2, .gradio-container h3 { font-family: var(--display); text-wrap: balance; }
+
+/* Sign at the top: white line just inside the edge, like on the road */
+.sign {
+  display: flex; align-items: center; justify-content: space-between; gap: 2rem;
+  padding: 2.25rem 2.5rem; border-radius: 18px;
+  background: var(--sign); box-shadow: inset 0 0 0 6px var(--sign), inset 0 0 0 9px #fff;
+}
+.sign h1 { margin: 0 0 .5rem; color: #fff; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; line-height: 1.02; }
+.sign p { margin: 0; max-width: 54ch; color: #fff; font-size: 1.1rem; line-height: 1.5; }
+
+/* A plate, used at the top and for the results */
+.plate {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: .3em .55em .34em; border: .07em solid var(--ink); border-radius: .16em;
+  background: #fdfdfb; color: var(--ink);
+  font-family: var(--display); font-weight: 700; font-size: 2.5rem; line-height: 1; letter-spacing: .035em; white-space: nowrap;
+  box-shadow: 0 0 0 .07em #fdfdfb, 0 2px 8px rgb(0 0 0 / .28);
+}
+.plate span { color: inherit; }
+.plate-hero { flex: none; font-size: 3.4rem; }
+
+/* Instructions */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin: 1rem 0 .25rem; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; margin: 0; padding-left: 3rem; color: var(--body-text-color); line-height: 1.45; counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: .1rem; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  background: var(--paint); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 2.2rem; text-align: center;
+}
+.steps b { display: block; font-size: 1.05rem; }
+
+/* Tool */
+#read-button { background: var(--paint); color: var(--ink); font-size: 1.1rem; font-weight: 600; border: 0; }
+#read-button:hover { background: #ffc629; }
+#samples, #samples .grid-wrap { height: auto !important; min-height: 0; max-height: none; overflow: visible; }
+#samples { padding: 0; border: 0; background: none; box-shadow: none; }
+#samples .grid-container { grid-template-columns: repeat(6, 1fr); gap: .75rem; }
+#samples .grid-container button { aspect-ratio: 1; border-radius: 10px; cursor: pointer; }
+#samples .grid-container button:hover, #samples .grid-container button:focus-visible { outline: 3px solid var(--paint); outline-offset: 1px; }
+#samples .caption-label {
+  inset: auto 0 0 0; max-width: none; padding: .4rem .5rem; border: 0; border-radius: 0;
+  background: rgb(21 24 29 / .78); color: #fff; font-size: .85rem; text-align: left;
+}
+.cards { display: flex; flex-wrap: wrap; gap: 1.25rem 1.75rem; margin: .75rem 0; padding: 0; list-style: none; }
+.cards li { margin: 0; text-align: center; }
+.cards small { display: block; margin-top: .6rem; color: var(--body-text-color); font-size: .85rem; }
+.empty { margin: .75rem 0; color: var(--body-text-color); }
+
+/* About */
+.about { margin-top: 2rem; padding-top: 2.5rem; background: repeating-linear-gradient(90deg, var(--paint) 0 44px, transparent 44px 80px) top / 100% 5px no-repeat; }
+.about h2 { margin: 0 0 .75rem; font-size: 2.2rem; font-weight: 700; }
+.about h3 { margin: 2.25rem 0 .9rem; font-size: 1.5rem; font-weight: 600; }
+.about p { max-width: 68ch; line-height: 1.6; }
+.about .lead { font-size: 1.12rem; }
+.road, .scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.road li { margin: 0; padding-top: .9rem; border-top: 3px solid var(--sign); line-height: 1.5; }
+.about .road b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+.scores { margin-bottom: 1.25rem; }
+.about .scores dt { font-family: var(--display); font-weight: 700; font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.about .scores dd { margin: .4rem 0 0; line-height: 1.45; }
+.links { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 1rem; }
+.links a { padding: .6rem 1.1rem; border-radius: 8px; background: var(--sign); color: #fff; font-weight: 600; text-decoration: none; }
+.links a:hover { background: #083f7f; }
+.links a:focus-visible { outline: 3px solid var(--paint); outline-offset: 2px; }
+.credits { font-size: .85rem; }
+
+@media (max-width: 760px) {
+  .sign { flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 1.75rem 1.6rem; }
+  .plate-hero { font-size: 2.4rem; }
+  .steps { grid-template-columns: 1fr; gap: 1rem; }
+  .road, .scores { grid-template-columns: repeat(2, 1fr); }
+  #samples .grid-container { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 420px) { .road { grid-template-columns: 1fr; } }

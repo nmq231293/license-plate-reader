@@ -196,12 +196,18 @@ class PlateReader:
 def draw_plates(image: np.ndarray, plates: list[Plate]) -> np.ndarray:
     """Draw boxes and texts on a copy of the image."""
     out = image.copy()
+    yellow, black = (0, 181, 247), (29, 24, 21)  # BGR
     thickness = max(2, round(max(out.shape[:2]) / 400))
+    font, scale, pad = cv2.FONT_HERSHEY_SIMPLEX, thickness / 2.5, 2 * thickness
     for plate in plates:
         x1, y1, x2, y2 = plate.box
-        cv2.rectangle(out, (x1, y1), (x2, y2), (0, 200, 0), thickness)
-        origin = (x1, max(y1 - 2 * thickness, 12 * thickness))
+        cv2.rectangle(out, (x1, y1), (x2, y2), yellow, thickness)
+        (text_width, text_height), _ = cv2.getTextSize(plate.display, font, scale, thickness)
+        width, height = text_width + 2 * pad, text_height + 2 * pad
+        left = max(0, min(x1, out.shape[1] - width))  # keep the label inside the photo
+        bottom = y1 if y1 >= height else min(y2 + height, out.shape[0])
+        cv2.rectangle(out, (left, bottom - height), (left + width, bottom), yellow, -1)
         cv2.putText(
-            out, plate.display, origin, cv2.FONT_HERSHEY_SIMPLEX, thickness / 2.5, (0, 200, 0), thickness
+            out, plate.display, (left + pad, bottom - pad), font, scale, black, thickness, cv2.LINE_AA
         )
     return out
