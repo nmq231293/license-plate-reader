@@ -109,7 +109,7 @@ promising.
 
 ## 6. Deployment
 
-The [demo](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) is a Gradio web page on a free Hugging Face Space.
+The [demo](https://reynoldjn-license-plate-reader.hf.space) is a Gradio web page on a free Hugging Face Space.
 It downloads the ONNX files at start-up and does not need PyTorch. Visitors can try six sample photos, and each result is
 drawn as a plate. The models run on the CPU. A request takes several seconds there instead of about 0.1 s on a laptop,
 because the free ZeroGPU hardware has a queue and starts a new process. When a visitor has used up the small daily

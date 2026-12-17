@@ -14,7 +14,8 @@ pinned: false
 
 Finds Vietnamese license plates in an image and reads their text. Deep Learning course capstone.
 
-**Links:** [demo Space](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) ·
+**Links:** [live demo](https://reynoldjn-license-plate-reader.hf.space) ·
+[demo on Hugging Face](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) ·
 [code](https://github.com/nmq231293/license-plate-reader) ·
 [model weights](https://huggingface.co/ReynoldJN/license-plate-reader-weights)
 
