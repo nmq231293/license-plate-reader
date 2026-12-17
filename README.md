@@ -41,8 +41,7 @@ baseline with the same plate detector.
 The detector finds 98.1% of the plates in 1,114 test photos, with 97.4% precision. Main limits: tiny or blurred plates,
 similar characters such as C and L, and full photos scored on one parking-lot source only.
 
-Documents: [report](https://github.com/nmq231293/license-plate-reader/blob/main/docs/REPORT.md) · [data](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DATA.md) · [model card](https://github.com/nmq231293/license-plate-reader/blob/main/docs/MODEL_CARD.md) ·
-[demo script](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DEMO.md)
+Documents: [report](https://github.com/nmq231293/license-plate-reader/blob/main/docs/REPORT.md) · [data](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DATA.md) · [model card](https://github.com/nmq231293/license-plate-reader/blob/main/docs/MODEL_CARD.md)
 
 ## Try the trained models
 
@@ -59,6 +58,42 @@ python app.py
 On Linux or macOS, use `source .venv/bin/activate` and `export WEIGHTS_REPO=...`. `gradio` and `spaces` are not in
 `requirements.txt` because the Hugging Face Space installs them itself. Without `WEIGHTS_REPO`, the app uses the
 models in `weights/`, for example your own. With no models there, it falls back to the pretrained PP-OCR.
+
+## REST API and Docker
+
+The same models are also available as an API, without the web page. With [Docker](https://www.docker.com) running:
+
+```powershell
+docker build -t plate-reader .
+docker run --rm -p 8000:8000 plate-reader
+```
+
+The image contains the models, so the container needs no internet. Without Docker:
+
+```powershell
+pip install -r requirements-api.txt
+python -m src.weights
+uvicorn api.main:app --port 8000
+```
+
+Open http://localhost:8000/docs to try it in the browser, or send a photo from PowerShell:
+
+```powershell
+curl.exe -F "file=@assets/samples/car.jpg" http://localhost:8000/predict
+```
+
+```json
+{"plates": [{"text": "30A37519", "display": "30A-375.19", "valid_format": true, "box": [180, 349, 460, 451],
+             "detection_score": 0.875, "reading_score": 1.0}], "milliseconds": 102.6}
+```
+
+| Address | Purpose |
+|---|---|
+| `POST /predict?conf=0.4` | Reads the plates in one photo, at most 10 MB. `conf` is the minimum detection confidence |
+| `GET /health` | `ok` or `degraded`, with the error rate of the last 100 requests |
+| `GET /docs` | Interactive documentation |
+
+The API has no login or request limit. Add both before opening it to the internet.
 
 ## Train everything yourself, for free
 
@@ -106,7 +141,7 @@ To continue from one step, use for example `python -m src.run_all --from train-d
 ## Test
 
 ```powershell
-pip install ruff pytest
+pip install -r requirements.txt -r requirements-api.txt ruff pytest httpx
 ruff check .
 pytest
 ```
@@ -115,18 +150,21 @@ pytest
 
 | File | Purpose |
 |---|---|
-| `app.py` | Gradio demo |
+| `app.py` | Web page (Gradio) |
+| `api/main.py` | REST API (FastAPI) |
 | `src/run_all.py` | The whole process in one command: data, training, export, scoring |
 | `src/pipeline.py` | Detector, recognisers and the full `PlateReader` |
 | `src/preprocess.py` | Crop, contrast, two-row stitching, resize (shared by training and inference) |
 | `src/layout.py` | Puts characters or text pieces in reading order |
 | `src/charset.py` | Character set, plate format, CTC decoding |
 | `src/metrics.py` | Plate accuracy and character error rate |
-| `src/monitor.py` | Request log, error rate and alert for the app |
+| `src/monitor.py` | Request log, error rate and alert for the web page and the API |
+| `src/web.py`, `assets/` | Texts, style and sample photos of the web page |
+| `src/weights.py` | Downloads the trained models |
 | `src/models/crnn.py` | The CRNN architecture |
 
 ## Licence
 
 The code is licensed under [AGPL-3.0](https://github.com/nmq231293/license-plate-reader/blob/main/LICENSE), the same
-licence as Ultralytics YOLO, which trains the detector. The training photos keep the licences of their sources, listed in
+licence as Ultralytics YOLO, which trains the detector. The photos keep the licences of their sources, listed in
 [DATA.md](https://github.com/nmq231293/license-plate-reader/blob/main/docs/DATA.md).

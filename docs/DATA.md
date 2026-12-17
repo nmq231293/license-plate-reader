@@ -69,3 +69,4 @@ not the official plate font.
 - `city` images were stretched to a square by the source, so plates there look slightly distorted.
 - Few blue, red and yellow plates have text labels.
 - A licence plate can identify a vehicle owner. The prepared dataset is therefore not published.
+  Only six unchanged sample photos without people are in `assets/samples/`, for the demo.

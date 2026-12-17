@@ -109,16 +109,25 @@ promising.
 
 ## 6. Deployment
 
-The [demo](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) is a Gradio app on a free Hugging Face Space. It
-downloads the ONNX files at start-up and does not need PyTorch. The models run on the CPU. A request takes several
-seconds there instead of about 0.1 s on a laptop, because the free ZeroGPU hardware has a queue and starts a new process.
+The [demo](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) is a Gradio web page on a free Hugging Face Space.
+It downloads the ONNX files at start-up and does not need PyTorch. Visitors can try six sample photos, and each result is
+drawn as a plate. The models run on the CPU. A request takes several seconds there instead of about 0.1 s on a laptop,
+because the free ZeroGPU hardware has a queue and starts a new process.
 
-Every push runs the linter and unit tests on GitHub Actions.
+**REST API.** `api/main.py` offers the same models to other programs with FastAPI: `POST /predict` takes a photo and returns
+the plates as JSON, and `GET /health` reports the state. Files that are too large or not images are refused. It shares the
+pipeline code with the web page, so both give the same readings.
+
+**Docker.** The image holds Python, the API and the models, so it runs the same on every computer, without internet. It
+leaves out PyTorch and PP-OCR to stay small, and it does not run as the root user.
+
+Every push runs the linter and unit tests on GitHub Actions. It also builds the Docker image, starts it, sends a sample
+photo and checks the plate text.
 
 ## 7. Monitoring
 
-`src/monitor.py` writes one JSON line per request: time, number of plates, mean reading score and error type. The app
-shows the error rate, median time and share of photos without a plate over the last 100 requests. It warns when more
+`src/monitor.py` writes one JSON line per request: time, number of plates, mean reading score and error type. The web
+page shows the error rate, median time and share of photos without a plate over the last 100 requests. It warns when more
 than 10% of at least 10 requests failed. Plate texts are never logged. The numbers start again when the Space restarts.
 
 Wrong readings cannot be counted automatically, because the right answer is unknown. A falling mean score or more photos

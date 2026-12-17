@@ -61,8 +61,8 @@ is read wrongly even in the easier parking-lot photos.
 
 ## Privacy
 
-A licence plate can identify a vehicle owner, so it is personal data. The prepared dataset is not published, and the app
-does not log plate texts. Anyone who uses the models on real traffic must follow the local data protection law.
+A licence plate can identify a vehicle owner, so it is personal data. The prepared dataset is not published, apart from
+six sample photos, and the web page and API do not log plate texts. Anyone who uses the models on real traffic must follow the local data protection law.
 
 ## Licences
 
