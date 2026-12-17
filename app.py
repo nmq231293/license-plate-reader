@@ -8,6 +8,7 @@ from pathlib import Path
 
 import gradio as gr
 import spaces
+from spaces.zero.errors import ZeroGPUQueueTimeout, ZeroGPUQuotaExceeded
 
 from src import web
 from src.monitor import Monitor
@@ -43,9 +44,21 @@ def get_reader() -> PlateReader:
     return PlateReader()
 
 
-@spaces.GPU(duration=15)  # runs in a worker process on a ZeroGPU Space, does nothing elsewhere
-def read_plates(image, conf):
+def run_models(image, conf):
     return get_reader().read(image, conf)
+
+
+# A free Space must use ZeroGPU: the call runs in a worker process there, and does nothing special elsewhere
+run_on_zerogpu = spaces.GPU(duration=15)(run_models)
+
+
+def read_plates(image, conf):
+    try:
+        return run_on_zerogpu(image, conf)
+    except (ZeroGPUQuotaExceeded, ZeroGPUQueueTimeout) as error:
+        # Visitors have a small daily GPU limit. Our models run on the CPU anyway, so no GPU is needed.
+        log.info("%s, reading on the CPU", type(error).__name__)
+        return run_models(image, conf)
 
 
 def predict(image, conf):

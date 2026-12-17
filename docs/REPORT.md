@@ -112,7 +112,8 @@ promising.
 The [demo](https://huggingface.co/spaces/ReynoldJN/license-plate-reader) is a Gradio web page on a free Hugging Face Space.
 It downloads the ONNX files at start-up and does not need PyTorch. Visitors can try six sample photos, and each result is
 drawn as a plate. The models run on the CPU. A request takes several seconds there instead of about 0.1 s on a laptop,
-because the free ZeroGPU hardware has a queue and starts a new process.
+because the free ZeroGPU hardware has a queue and starts a new process. When a visitor has used up the small daily
+ZeroGPU limit, the page reads the photo directly on the CPU of the Space.
 
 **REST API.** `api/main.py` offers the same models to other programs with FastAPI: `POST /predict` takes a photo and returns
 the plates as JSON, and `GET /health` reports the state. Files that are too large or not images are refused. It shares the
